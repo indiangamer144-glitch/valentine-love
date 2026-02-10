@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forever Us 💞</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+ font-family:'Dancing Script',cursive;
+}
+
+body{
+ background:linear-gradient(135deg,#ffb6c1,#ffd1dc,#ffe6ef);
+ overflow:hidden;
+}
+
+/* Blur */
+.blur-bg{
+ position:fixed;
+ inset:0;
+ backdrop-filter:blur(8px);
+ z-index:-1;
+}
+
+/* Screens */
+.screen{
+ position:absolute;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+ opacity:0;
+ transform:translateY(40px) scale(.95);
+ pointer-events:none;
+ transition:.9s ease;
+}
+.screen.active{
+ opacity:1;
+ transform:none;
+ pointer-events:auto;
+}
+
+/* Popup */
+.popup{
+ background:rgba(255,255,255,.95);
+ padding:30px;
+ border-radius:26px;
+ box-shadow:0 25px 45px rgba(255,105,180,.35);
+ animation:popup .8s ease;
+ text-align:center;
+}
+@keyframes popup{
+ from{opacity:0;transform:scale(.8)}
+ to{opacity:1}
+}
+
+/* Buttons */
+button{
+ margin-top:18px;
+ padding:12px 28px;
+ border:none;
+ border-radius:30px;
+ background:#ff4d88;
+ color:#fff;
+ font-size:20px;
+ cursor:pointer;
+ transition:.4s;
+}
+button:hover{transform:scale(1.1)}
+
+/* Flowers */
+.fall{
+ position:fixed;
+ top:-30px;
+ animation:fall linear 6s;
+ pointer-events:none;
+}
+@keyframes fall{
+ to{transform:translateY(110vh)}
+}
+
+/* Hearts Game */
+.heart{
+ font-size:32px;
+ position:absolute;
+ cursor:pointer;
+ animation:floatHeart 3s ease-in-out infinite;
+}
+@keyframes floatHeart{
+ 50%{transform:translateY(-15px) scale(1.1)}
+}
+.heart:active{
+ animation:heartPop .4s ease forwards;
+}
+@keyframes heartPop{
+ to{transform:scale(2);opacity:0}
+}
+
+/* No button */
+#noBtn{position:absolute}
+
+/* Reaction GIF */
+.react-gif{
+ width:160px;
+ margin:15px auto;
+ display:none;
+ animation:gifPop .6s ease forwards;
+}
+@keyframes gifPop{
+ from{transform:scale(.6);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+
+/* Envelope */
+.envelope{
+ width:220px;
+ height:150px;
+ background:linear-gradient(135deg,#ff5f9e,#ff8fcf);
+ border-radius:18px;
+ position:relative;
+ cursor:pointer;
+ box-shadow:0 25px 40px rgba(255,105,180,.45);
+ overflow:hidden;
+}
+
+/* Flap */
+.envelope::before{
+ content:"";
+ position:absolute;
+ width:100%;
+ height:100%;
+ background:linear-gradient(135deg,#ff85b3,#ff5f9e);
+ clip-path:polygon(0 0,100% 0,50% 55%);
+ top:0;
+ left:0;
+ transform-origin:top;
+ transition:1s ease;
+}
+.envelope.open::before{
+ transform:rotateX(180deg);
+}
+
+/* Heart seal */
+.envelope::after{
+ content:"💗";
+ position:absolute;
+ font-size:32px;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+}
+
+/* Letter */
+.letter-paper{
+ position:absolute;
+ width:190px;
+ height:150px;
+ background:linear-gradient(180deg,#fff0f6,#ffe0ec);
+ top:100%;
+ left:15px;
+ padding:18px;
+ border-radius:16px;
+ opacity:0;
+ box-shadow:inset 0 0 20px rgba(255,105,180,.25),
+            0 10px 25px rgba(255,105,180,.35);
+ transition:1.2s ease;
+}
+.envelope.open .letter-paper{
+ top:-180px;
+ opacity:1;
+}
+
+/* Big Heart */
+.big-heart{
+ position:absolute;
+ font-size:52px;
+ left:50%;
+ top:60%;
+ transform:translate(-50%,0) scale(0);
+ opacity:0;
+ filter:drop-shadow(0 0 12px #ff4d88)
+        drop-shadow(0 0 35px pink);
+}
+.envelope.open .big-heart{
+ animation:heartPopBig 3.5s ease-out forwards;
+}
+@keyframes heartPopBig{
+ 30%{transform:translate(-50%,-40px) scale(2);opacity:1}
+ 70%{transform:translate(-50%,-110px) scale(1.5)}
+ 100%{transform:translate(-50%,-170px) scale(1);opacity:0}
+}
+
+/* Fireworks */
+.firework{
+ position:absolute;
+ font-size:26px;
+ animation:fire 1.8s ease forwards;
+}
+@keyframes fire{
+ 0%{transform:scale(0);opacity:1}
+ 60%{transform:scale(2)}
+ 100%{transform:scale(0);opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="blur-bg"></div>
+
+<audio autoplay loop>
+ <source src="music.mp3">
+</audio>
+<audio id="heartSound">
+ <source src="heartbeat.mp3">
+</audio>
+
+<!-- START -->
+<div class="screen active" id="start">
+ <div class="popup">
+  <h1>My Love Story 💖</h1>
+  <button onclick="go('game')">Start ❤️</button>
+ </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game">
+ <h1>Catch 5 Hearts 💕</h1>
+</div>
+
+<!-- EMO -->
+<div class="screen" id="emo">
+ <div class="popup">
+  <p>If I wasn’t in your life, everything would feel incomplete…<br>But I can fix this 💖</p>
+  <button onclick="go('proposal')">Fix It</button>
+ </div>
+</div>
+
+<!-- PROPOSAL -->
+<div class="screen" id="proposal">
+ <div class="popup">
+  <h1>Will you be my love? 💘</h1>
+  <img id="reactGif" class="react-gif" src="kiss.gif">
+  <button onclick="yes()">Yes 💞</button>
+  <button id="noBtn">No 😅</button>
+ </div>
+</div>
+
+<!-- LOVE -->
+<div class="screen" id="love">
+ <div class="popup">
+  <h1>I love you ❤️</h1>
+  <button onclick="go('gallery')">See Our Moments</button>
+ </div>
+</div>
+
+<!-- GALLERY -->
+<div class="screen" id="gallery">
+ <div class="popup">
+  <img src="img1.jpg" width="120">
+  <img src="img2.jpg" width="120">
+  <img src="img3.jpg" width="120">
+  <br>
+  <button onclick="go('letter')">Open Letter 💌</button>
+ </div>
+</div>
+
+<!-- LETTER -->
+<div class="screen" id="letter">
+ <div class="popup">
+  <div class="envelope" id="envelope" onclick="openLetter()">
+   <div class="letter-paper">
+    <p id="typingText"></p>
+   </div>
+   <div class="big-heart">❤️</div>
+  </div>
+ </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="final">
+ <div class="popup">
+  <h1>Forever starts with us 💞</h1>
+ </div>
+</div>
+
+<script>
+let hearts=0,opened=false,i=0;
+
+let letterText=
+"I don’t promise a perfect life,\n"+
+"but I promise a real one —\n\n"+
+"With laughter in the little moments,\n"+
+"warmth in the quiet nights,\n"+
+"and love that chooses you\n"+
+"again and again…\n\n"+
+"Always you. ❤️";
+
+function go(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+/* Game */
+let game=document.getElementById("game");
+for(let i=0;i<10;i++){
+ let h=document.createElement("div");
+ h.className="heart";
+ h.innerHTML="❤️";
+ h.style.left=Math.random()*90+"%";
+ h.style.top=Math.random()*90+"%";
+ h.onclick=()=>{
+  h.remove(); hearts++;
+  if(hearts==5) go('emo');
+ };
+ game.appendChild(h);
+}
+
+/* No Button */
+let no=document.getElementById("noBtn");
+no.onmouseover=()=>{
+ no.style.left=Math.random()*80+"%";
+ no.style.top=Math.random()*80+"%";
+ let g=document.getElementById("reactGif");
+ g.src="run.gif";
+ g.style.display="block";
+};
+
+/* Yes */
+function yes(){
+ let g=document.getElementById("reactGif");
+ g.src="kiss.gif";
+ g.style.display="block";
+ setTimeout(()=>go('love'),1200);
+}
+
+/* Letter */
+function openLetter(){
+ if(opened) return;
+ opened=true;
+ envelope.classList.add("open");
+ heartSound.play();
+ setTimeout(typeLetter,1000);
+}
+
+function typeLetter(){
+ if(i<letterText.length){
+  typingText.innerHTML+=letterText[i]=="\n"?"<br>":letterText[i];
+  i++;
+  setTimeout(typeLetter,60);
+ }else{
+  setTimeout(()=>{
+   go('final');
+   fireworkHeart();
+  },2000);
+ }
+}
+
+/* Fireworks */
+function fireworkHeart(){
+ for(let i=0;i<22;i++){
+  let f=document.createElement("div");
+  f.className="firework";
+  f.innerHTML="❤️";
+  f.style.left=innerWidth/2+"px";
+  f.style.top=innerHeight/2+"px";
+  f.style.transform=`translate(${Math.random()*400-200}px,${Math.random()*400-200}px)`;
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),1800);
+ }
+}
+
+/* Flowers */
+setInterval(()=>{
+ for(let i=0;i<3;i++){
+  let f=document.createElement("div");
+  f.className="fall";
+  f.innerHTML="🌸";
+  f.style.left=Math.random()*innerWidth+"px";
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),6000);
+ }
+},400);
+</script>
+
+</body>
+</html>
